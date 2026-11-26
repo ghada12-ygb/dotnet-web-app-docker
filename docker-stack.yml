@@ -1,0 +1,31 @@
+version: "3.8"
+services:
+  web:
+    image: ${IMAGE:?definir IMAGE}
+    ports:
+      - "8081:8080"   # 8080 est deja pris par Jenkins sur le client
+    environment:
+      DB_HOST: db
+      DB_NAME: appdb
+      DB_USER: appuser
+      DB_PASSWORD: ${DB_PASSWORD:?definir DB_PASSWORD}
+    deploy:
+      replicas: 2
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: appdb
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: ${DB_PASSWORD:?definir DB_PASSWORD}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - dbdata:/var/lib/mysql
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager   # les donnees restent sur le serveur
+
+volumes:
+  dbdata:
